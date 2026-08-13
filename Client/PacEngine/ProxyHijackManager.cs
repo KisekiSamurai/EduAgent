@@ -155,6 +155,6 @@ public class ProxyHijackManager : IDisposable
 
 internal static class NativeMethods
 {
-    [System.Runtime.InteropServices.Dllwinet("wininet.dll")]
+    [System.Runtime.InteropServices.DllImport("wininet.dll")]
     internal static extern bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBufferLength);
 }

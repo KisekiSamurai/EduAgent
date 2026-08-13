@@ -21,7 +21,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     final api = context.read<ApiService>();
-    _serverUrlController.text = 'http://localhost:5001';
+    _serverUrlController.text = 'http://localhost:5000';
   }
 
   @override

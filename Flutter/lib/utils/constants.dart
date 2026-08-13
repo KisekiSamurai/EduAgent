@@ -8,7 +8,7 @@ class AppConstants {
   static const String appAuthor = 'Kiseki';
 
   // API 默认配置
-  static const String defaultServerUrl = 'http://localhost:5001';
+  static const String defaultServerUrl = 'http://localhost:5000';
   static const int apiTimeoutSeconds = 10;
 
   // 刷新间隔

@@ -9,7 +9,7 @@ import '../models/blacklist.dart';
 import '../models/command_log.dart';
 
 class ApiService extends ChangeNotifier {
-  String _baseUrl = 'http://localhost:5001';
+  String _baseUrl = 'http://localhost:5000';
   bool _isConnected = false;
   List<Device> _devices = [];
   List<BlacklistRule> _blacklistRules = [];

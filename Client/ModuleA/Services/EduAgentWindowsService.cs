@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using EduAgent.Common;
+using EduAgent.Common.Models;
 using EduAgent.Common.Utils;
 using EduAgent.PacEngine;
 using Microsoft.Extensions.Hosting;
@@ -201,9 +202,7 @@ public class EduAgentWindowsService : BackgroundService
                     ModuleBRunning = _moduleBProcess != null && !_moduleBProcess.HasExited,
                     Timestamp = DateTime.Now
                 };
-                // 发送状态回 Module B
-                _ = _pipeServer.SendMessageAsync("STATUS_RESPONSE",
-                    System.Text.Json.JsonSerializer.Serialize(status));
+                _logger.LogInformation("Status request: {Status}", System.Text.Json.JsonSerializer.Serialize(status));
                 break;
         }
     }

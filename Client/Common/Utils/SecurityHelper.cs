@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.AccessControl;
+using System.Security.Principal;
 using Microsoft.Win32;
 
 namespace EduAgent.Common.Utils;
@@ -49,12 +50,14 @@ public static class SecurityHelper
             var everyoneSid = new System.Security.Principal.SecurityIdentifier(
                 System.Security.Principal.WellKnownSidType.WorldSid, null);
 
-            dacl.AddAccess(
-                AccessControlType.Deny,
-                everyoneSid,
+            var ace = new CommonAce(
+                AceFlags.None,
+                AceQualifier.AccessDenied,
                 PROCESS_TERMINATE,
-                InheritanceFlags.None,
-                PropagationFlags.None);
+                everyoneSid,
+                false,
+                null);
+            dacl.InsertAce(dacl.Count, ace);
 
             // 序列化并设置新的安全描述符
             var newDesc = new byte[security.BinaryLength];

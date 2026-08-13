@@ -430,7 +430,7 @@ namespace EduAgent.ClientUI
             try
             {
                 using var client = new System.Net.WebClient();
-                using var stream = client.OpenRead("http://localhost:5001/health");
+                using var stream = client.OpenRead("http://localhost:5000/health");
                 return true;
             }
             catch { return false; }
@@ -590,7 +590,7 @@ namespace EduAgent.ClientUI
                     client.Headers.Add("Content-Type", "application/json");
 
                     var json = $"{{\"macAddress\":\"{mac}\",\"ipAddress\":\"{ip}\",\"reason\":\"用户申请临时解锁\"}}";
-                    var response = client.UploadString("http://localhost:5001/api/dingtalk/request-unlock", json);
+                    var response = client.UploadString("http://localhost:5000/api/dingtalk/request-unlock", json);
 
                     MessageBox.Show(
                         "解锁申请已提交！\n\n请在钉钉 OA 中查看审批进度。\n审批通过后将自动生效。",
@@ -734,7 +734,7 @@ namespace EduAgent.ClientUI
                 client.Headers.Add("Content-Type", "application/json");
 
                 var json = $"{{\"macAddress\":\"{GetMacAddress()}\",\"ipAddress\":\"{GetLocalIP()}\"}}";
-                client.UploadString("http://localhost:5001/api/emergency/log", json);
+                client.UploadString("http://localhost:5000/api/emergency/log", json);
             }
             catch { }
         }

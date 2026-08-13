@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Management;
+using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 
@@ -26,7 +27,7 @@ public static class SystemInfo
     {
         try
         {
-            using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.UDP);
+            using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.IP);
             socket.Connect("8.8.8.8", 80);
             var endPoint = socket.LocalEndPoint as IPEndPoint;
             return endPoint?.Address.ToString() ?? "127.0.0.1";
@@ -73,15 +74,19 @@ public static class SystemInfo
     {
         try
         {
-            using var cpuCounter = new PerformanceCounter("Processor", "% Processor Time", "_Total");
-            cpuCounter.NextValue();
+            var process = Process.GetCurrentProcess();
+            var startTime = process.TotalProcessorTime;
+            var startCpu = process.UserProcessorTime;
             Thread.Sleep(500);
-            return Math.Round(cpuCounter.NextValue(), 2);
+            var endTime = process.TotalProcessorTime;
+            var endCpu = process.UserProcessorTime;
+            var cpuUsedMs = (endCpu - startCpu).TotalMilliseconds;
+            var totalMs = (endTime - startTime).TotalMilliseconds;
+            if (totalMs > 0)
+                return Math.Round((cpuUsedMs / totalMs) * 100 / Environment.ProcessorCount, 2);
         }
-        catch
-        {
-            return 0;
-        }
+        catch { }
+        return 0;
     }
 
     public static List<string> GetRunningProcesses()

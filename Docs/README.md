@@ -8,13 +8,9 @@ EduAgent 是一套专为教学机房和企业内网设计的终端管控系统�
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                      Server B (管理面板)                      │
-│                    http://0.0.0.0:5001                       │
-└─────────────────────────┬───────────────────────────────────┘
-                          │ Redis Pub/Sub
-┌─────────────────────────┴───────────────────────────────────┐
-│                      Server A (WebSocket网关)                 │
-│                    ws://0.0.0.0:5000                          │
+│                    EduAgentServer (统一服务端)                 │
+│           WebSocket网关 + Web管理后台 + 网络发现               │
+│                    http://0.0.0.0:5000                       │
 └─────────────────────────┬───────────────────────────────────┘
                           │ WebSocket
         ┌─────────────────┼─────────────────┐
@@ -28,53 +24,40 @@ EduAgent 是一套专为教学机房和企业内网设计的终端管控系统�
 
 ## 组件说明
 
+### 服务端 (EduAgentServer)
+
+- 统一服务端，单文件自包含，零外部依赖
+- 内嵌 SQLite 数据库，自动初始化
+- 内嵌内存缓存（替代 Redis）
+- WebSocket 网关，维护终端连接
+- Web 管理后台，提供 REST API 和 Web 界面
+- 网络自动发现，扫描同网段客户端
+
 ### 客户端
 
 - **ModuleA**: Windows 服务，负责通信、看门狗、PAC 代理管理
 - **ModuleB**: 执行引擎，处理具体命令、进程管理
-
-### 服务端
-
-- **ServerA**: WebSocket 网关，维护终端连接，转发指令
-- **ServerB**: 管理后台，提供 REST API 和 Web 界面
+- **ClientUI**: WinForms 状态监控，紧急脱控
 
 ## 快速开始
 
-### 1. 数据库初始化
+### 1. 启动服务端
 
 ```bash
-mysql -u root -p < Database/schema.sql
+# 直接运行，无需安装任何依赖
+EduAgentServer.exe
+
+# 访问管理界面
+http://localhost:5000
 ```
 
-### 2. 配置 Redis
+### 2. 部署客户端
 
 ```bash
-# redis.conf
-bind 127.0.0.1
-port 63790
-requirepass eduagent2024
-```
+# 运行安装程序
+EduAgentSetup.exe
 
-### 3. 启动服务端
-
-```bash
-# 启动 ServerA
-cd Server/ServerA
-dotnet run
-
-# 启动 ServerB
-cd Server/ServerB
-dotnet run
-```
-
-### 4. 部署客户端
-
-```bash
-# 构建客户端
-cd Client
-dotnet publish -c Release -o publish
-
-# 注册服务 (管理员权限)
+# 或手动注册服务 (管理员权限)
 sc create EduAgentService binPath="C:\path\to\ModuleA.exe" start=auto
 sc failure EduAgentService reset=0 actions=restart/1000/restart/1000/restart/1000
 sc start EduAgentService
@@ -86,13 +69,13 @@ sc start EduAgentService
 
 - `GET /api/devices` - 获取所有设备
 - `GET /api/devices/online` - 获取在线设备
+- `GET /api/devices/discovered` - 获取已发现设备
 - `GET /api/devices/{mac}/status` - 获取设备状态
 
 ### 黑名单管理
 
 - `GET /api/blacklist` - 获取所有规则
 - `POST /api/blacklist` - 添加规则
-- `PUT /api/blacklist/{id}` - 更新规则
 - `DELETE /api/blacklist/{id}` - 删除规则
 
 ### 命令下发
@@ -102,37 +85,16 @@ sc start EduAgentService
 - `POST /api/commands/kill-process` - 终止进程
 - `POST /api/commands/lock-screen` - 锁屏
 
-## 配置说明
+### 钉钉集成
 
-### ServerA appsettings.json
-
-```json
-{
-  "ConnectionStrings": {
-    "Redis": "localhost:63790,password=eduagent2024"
-  },
-  "Urls": "http://0.0.0.0:5000"
-}
-```
-
-### ServerB appsettings.json
-
-```json
-{
-  "ConnectionStrings": {
-    "Redis": "localhost:63790,password=eduagent2024",
-    "MySql": "server=localhost;database=eduagent;user=root;password=eduagent2024"
-  },
-  "Urls": "http://0.0.0.0:5001"
-}
-```
+- `POST /api/dingtalk/request-unlock` - 申请解锁审批
 
 ## 部署建议
 
 1. **母盘封装**: 在还原卡环境下，先解冻母机，安装客户端，再封装克隆
 2. **权限配置**: 确保客户端以 SYSTEM 权限运行
-3. **防火墙**: 开放 5000 (ServerA) 和 5001 (ServerB) 端口
-4. **Redis 安全**: 修改默认密码，绑定内网 IP
+3. **防火墙**: 开放 5000 端口
+4. **密码安全**: 首次运行设置紧急脱控密码
 
 ## 注意事项
 
@@ -140,3 +102,11 @@ sc start EduAgentService
 - PAC 代理仅影响 WinINet 应用（Chrome、Edge、IE）
 - 部分应用可能使用独立代理设置，不受 PAC 控制
 - 建议配合还原卡使用，确保系统纯净
+
+## 作者
+
+**Kiseki**
+
+## 版权
+
+Copyright © 2026 Kiseki. All rights reserved.
