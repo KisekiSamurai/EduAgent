@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAgent Server - 管理面板</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: #f0f2f5; }
+
+        /* 侧边栏 */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 220px;
+            height: 100vh;
+            background: #001529;
+            color: white;
+            padding: 20px 0;
+            z-index: 100;
+        }
+        .sidebar-logo {
+            text-align: center;
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar-logo h2 { font-size: 18px; }
+        .sidebar-logo p { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 5px; }
+        .nav-menu { list-style: none; margin-top: 20px; }
+        .nav-item {
+            padding: 12px 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+        }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); }
+        .nav-item.active { border-left: 3px solid #1890ff; }
+
+        /* 主内容 */
+        .main-content { margin-left: 220px; padding: 24px; }
+
+        /* 页面标题 */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .page-header h1 { font-size: 24px; color: #333; }
+
+        /* 统计卡片 */
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .stat-card h3 { font-size: 14px; color: #666; margin-bottom: 8px; }
+        .stat-card .value { font-size: 32px; font-weight: bold; color: #1890ff; }
+        .stat-card .value.green { color: #52c41a; }
+        .stat-card .value.orange { color: #faad14; }
+        .stat-card .value.red { color: #ff4d4f; }
+
+        /* 卡片 */
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+        }
+        .card-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-header h2 { font-size: 16px; }
+        .card-body { padding: 24px; }
+
+        /* 表格 */
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        th { background: #fafafa; font-weight: 500; }
+
+        /* 按钮 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.8; }
+        .btn-primary { background: #1890ff; color: white; }
+        .btn-danger { background: #ff4d4f; color: white; }
+        .btn-success { background: #52c41a; color: white; }
+        .btn-sm { padding: 4px 12px; font-size: 12px; }
+
+        /* 状态标签 */
+        .status { padding: 4px 8px; border-radius: 12px; font-size: 12px; }
+        .status-online { background: #f6ffed; color: #52c41a; }
+        .status-offline { background: #fff2f0; color: #ff4d4f; }
+        .status-pending { background: #fff7e6; color: #faad14; }
+
+        /* 关于页面 */
+        .about-page { max-width: 800px; }
+        .about-logo { text-align: center; padding: 40px 0; }
+        .about-logo .icon { font-size: 64px; }
+        .about-logo h1 { font-size: 28px; margin-top: 16px; color: #001529; }
+        .about-logo p { color: #666; margin-top: 8px; }
+        .about-section { margin-bottom: 24px; }
+        .about-section h3 {
+            font-size: 16px;
+            color: #333;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            margin-bottom: 12px;
+        }
+        .about-info { line-height: 2; color: #666; }
+        .oss-table { margin-top: 12px; }
+
+        /* 隐藏页面 */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* 网络发现 */
+        .discovered-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .discovered-item:last-child { border-bottom: none; }
+        .discovered-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 20px;
+        }
+        .discovered-icon.agent { background: #f6ffed; }
+        .discovered-icon.other { background: #f0f0f0; }
+        .discovered-info { flex: 1; }
+        .discovered-info .name { font-weight: 500; }
+        .discovered-info .meta { font-size: 12px; color: #999; }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <h2>🎓 EduAgent</h2>
+            <p>终端管控系统 v1.0.0</p>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" onclick="showPage('dashboard')">📊 仪表盘</li>
+            <li class="nav-item" onclick="showPage('devices')">💻 终端管理</li>
+            <li class="nav-item" onclick="showPage('discovery')">🔍 网络发现</li>
+            <li class="nav-item" onclick="showPage('blacklist')">🚫 黑名单</li>
+            <li class="nav-item" onclick="showPage('commands')">📝 命令日志</li>
+            <li class="nav-item" onclick="showPage('about')">ℹ️ 关于</li>
+        </ul>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="main-content">
+        <!-- 仪表盘 -->
+        <div id="page-dashboard" class="page active">
+            <div class="page-header">
+                <h1>仪表盘</h1>
+                <button class="btn btn-primary" onclick="refreshData()">🔄 刷新</button>
+            </div>
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>在线终端</h3>
+                    <div class="value green" id="onlineCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>总终端数</h3>
+                    <div class="value" id="totalCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>发现设备</h3>
+                    <div class="value orange" id="discoveredCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>黑名单规则</h3>
+                    <div class="value red" id="ruleCount">0</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2>最近命令</h2></div>
+                <div class="card-body">
+                    <table>
+                        <thead>
+                            <tr><th>时间</th><th>命令</th><th>目标</th><th>状态</th></tr>
+                        </thead>
+                        <tbody id="recentCommands">
+                            <tr><td colspan="4" style="text-align:center;color:#999;">暂无命令</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 终端管理 -->
+        <div id="page-devices" class="page">
+            <div class="page-header">
+                <h1>终端管理</h1>
+                <button class="btn btn-primary" onclick="refreshDevices()">刷新</button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <table>
+                        <thead>
+                            <tr><th>MAC</th><th>主机名</th><th>IP</th><th>位置</th><th>状态</th><th>操作</th></tr>
+                        </thead>
+                        <tbody id="deviceList">
+                            <tr><td colspan="6" style="text-align:center;color:#999;">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 网络发现 -->
+        <div id="page-discovery" class="page">
+            <div class="page-header">
+                <h1>网络发现</h1>
+                <button class="btn btn-primary" onclick="refreshDiscovery()">🔍 扫描</button>
+            </div>
+            <div class="card">
+                <div class="card-body" id="discoveryList">
+                    <p style="text-align:center;color:#999;">正在扫描网络...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 黑名单 -->
+        <div id="page-blacklist" class="page">
+            <div class="page-header">
+                <h1>黑名单管理</h1>
+                <button class="btn btn-primary" onclick="showAddBlacklist()">添加规则</button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>域名</th><th>作用域</th><th>状态</th><th>操作</th></tr>
+                        </thead>
+                        <tbody id="blacklist">
+                            <tr><td colspan="5" style="text-align:center;color:#999;">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 命令日志 -->
+        <div id="page-commands" class="page">
+            <div class="page-header">
+                <h1>命令日志</h1>
+                <button class="btn btn-primary" onclick="refreshCommands()">刷新</button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <table>
+                        <thead>
+                            <tr><th>时间</th><th>MAC</th><th>命令</th><th>状态</th></tr>
+                        </thead>
+                        <tbody id="commandLogs">
+                            <tr><td colspan="4" style="text-align:center;color:#999;">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 关于 -->
+        <div id="page-about" class="page">
+            <div class="about-page">
+                <div class="about-logo">
+                    <div class="icon">🎓</div>
+                    <h1>EduAgent 终端管控系统</h1>
+                    <p>版本 1.0.0 | 服务端</p>
+                </div>
+
+                <div class="card about-section">
+                    <div class="card-header"><h2>📌 项目信息</h2></div>
+                    <div class="card-body about-info">
+                        <p><strong>软件名称：</strong>EduAgent 终端管控系统</p>
+                        <p><strong>版本：</strong>1.0.0</p>
+                        <p><strong>作者：</strong>Kiseki</p>
+                        <p><strong>发布日期：</strong>2026-08-13</p>
+                        <p><strong>开源协议：</strong>MIT License</p>
+                    </div>
+                </div>
+
+                <div class="card about-section">
+                    <div class="card-header"><h2>📝 项目说明</h2></div>
+                    <div class="card-body about-info">
+                        <p>EduAgent 是一套专为教学机房和企业内网设计的终端管控系统。</p>
+                        <p>采用 Ring 3 极限提权 + PAC 代理劫持架构，实现零网络冲突、零误杀的终端管理。</p>
+                        <br>
+                        <p><strong>核心特性：</strong></p>
+                        <ul style="padding-left: 20px; line-height: 2;">
+                            <li>双进程沙箱架构 - ModuleA 守护 ModuleB</li>
+                            <li>PAC 代理劫持 - 精准拦截 Electron 应用</li>
+                            <li>钉钉 OA 审批 - 灵活的临时解锁流程</li>
+                            <li>网络发现 - 自动扫描同网段设备</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card about-section">
+                    <div class="card-header"><h2>📚 开源软件</h2></div>
+                    <div class="card-body">
+                        <table class="oss-table">
+                            <thead>
+                                <tr><th>软件名称</th><th>版本</th><th>许可证</th><th>说明</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>.NET Runtime</td><td>8.0</td><td>MIT</td><td>应用运行时</td></tr>
+                                <tr><td>ASP.NET Core</td><td>8.0</td><td>MIT</td><td>Web 框架</td></tr>
+                                <tr><td>StackExchange.Redis</td><td>2.7.10</td><td>MIT</td><td>Redis 客户端</td></tr>
+                                <tr><td>Dapper</td><td>2.1.28</td><td>Apache-2.0</td><td>ORM 框架</td></tr>
+                                <tr><td>MySqlConnector</td><td>2.3.3</td><td>MIT</td><td>MySQL 驱动</td></tr>
+                                <tr><td>Swashbuckle</td><td>6.5.0</td><td>MIT</td><td>Swagger UI</td></tr>
+                                <tr><td>System.Text.Json</td><td>8.0.0</td><td>MIT</td><td>JSON 序列化</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card about-section">
+                    <div class="card-header"><h2>📧 联系方式</h2></div>
+                    <div class="card-body about-info">
+                        <p>如有问题或建议，请联系作者：</p>
+                        <p><strong>作者：</strong>Kiseki</p>
+                        <p><strong>GitHub：</strong>github.com/kiseki/eduagent</p>
+                    </div>
+                </div>
+
+                <div class="card about-section">
+                    <div class="card-header"><h2>📄 许可证</h2></div>
+                    <div class="card-body about-info">
+                        <p>MIT License</p>
+                        <p>Copyright © 2026 Kiseki</p>
+                        <br>
+                        <p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '';
+
+        // 页面切换
+        function showPage(name) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            event.target.classList.add('active');
+
+            if (name === 'dashboard') refreshData();
+            if (name === 'devices') refreshDevices();
+            if (name === 'discovery') refreshDiscovery();
+            if (name === 'blacklist') refreshBlacklist();
+            if (name === 'commands') refreshCommands();
+        }
+
+        async function refreshData() {
+            try {
+                const [devices, blacklist, commands] = await Promise.all([
+                    fetch(API + '/api/devices').then(r => r.json()),
+                    fetch(API + '/api/blacklist').then(r => r.json()),
+                    fetch(API + '/api/commands/logs?limit=5').then(r => r.json())
+                ]);
+
+                document.getElementById('totalCount').textContent = devices.length;
+                document.getElementById('onlineCount').textContent = devices.filter(d => d.isOnline).length;
+                document.getElementById('ruleCount').textContent = blacklist.length;
+
+                const tbody = document.getElementById('recentCommands');
+                if (commands.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999;">暂无命令</td></tr>';
+                } else {
+                    tbody.innerHTML = commands.map(c => `
+                        <tr>
+                            <td>${new Date(c.createdAt).toLocaleString('zh-CN')}</td>
+                            <td>${c.commandType}</td>
+                            <td><code>${c.macAddress}</code></td>
+                            <td><span class="status ${c.status === 'SUCCESS' ? 'status-online' : c.status === 'FAILED' ? 'status-offline' : 'status-pending'}">${c.status}</span></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function refreshDevices() {
+            try {
+                const devices = await fetch(API + '/api/devices').then(r => r.json());
+                const tbody = document.getElementById('deviceList');
+                if (devices.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">暂无设备</td></tr>';
+                } else {
+                    tbody.innerHTML = devices.map(d => `
+                        <tr>
+                            <td><code>${d.macAddress}</code></td>
+                            <td>${d.hostname || '-'}</td>
+                            <td>${d.lastIp || '-'}</td>
+                            <td>${d.locationCode || '-'}</td>
+                            <td><span class="status ${d.isOnline ? 'status-online' : 'status-offline'}">${d.isOnline ? '● 在线' : '○ 离线'}</span></td>
+                            <td>
+                                <button class="btn btn-primary btn-sm" onclick="lockDevice('${d.macAddress}')">锁屏</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function refreshDiscovery() {
+            try {
+                const devices = await fetch(API + '/api/devices/discovered').then(r => r.json());
+                document.getElementById('discoveredCount').textContent = devices.length;
+                const container = document.getElementById('discoveryList');
+                if (devices.length === 0) {
+                    container.innerHTML = '<p style="text-align:center;color:#999;">未发现设备</p>';
+                } else {
+                    container.innerHTML = devices.map(d => `
+                        <div class="discovered-item">
+                            <div class="discovered-icon ${d.isEduAgentClient ? 'agent' : 'other'}">
+                                ${d.isEduAgentClient ? '🎓' : '💻'}
+                            </div>
+                            <div class="discovered-info">
+                                <div class="name">${d.hostname || d.ipAddress}</div>
+                                <div class="meta">
+                                    IP: ${d.ipAddress} | MAC: ${d.macAddress}
+                                    ${d.isEduAgentClient ? ' | <span style="color:#52c41a">EduAgent 客户端</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function refreshBlacklist() {
+            try {
+                const rules = await fetch(API + '/api/blacklist').then(r => r.json());
+                const tbody = document.getElementById('blacklist');
+                if (rules.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;">暂无规则</td></tr>';
+                } else {
+                    tbody.innerHTML = rules.map(r => `
+                        <tr>
+                            <td>${r.ruleId}</td>
+                            <td><code>${r.domainKeyword}</code></td>
+                            <td>${r.targetScope}</td>
+                            <td><span class="status ${r.status ? 'status-online' : 'status-offline'}">${r.status ? '启用' : '暂停'}</span></td>
+                            <td><button class="btn btn-danger btn-sm" onclick="deleteBlacklist(${r.ruleId})">删除</button></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function refreshCommands() {
+            try {
+                const logs = await fetch(API + '/api/commands/logs').then(r => r.json());
+                const tbody = document.getElementById('commandLogs');
+                if (logs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999;">暂无日志</td></tr>';
+                } else {
+                    tbody.innerHTML = logs.map(l => `
+                        <tr>
+                            <td>${new Date(l.createdAt).toLocaleString('zh-CN')}</td>
+                            <td><code>${l.macAddress}</code></td>
+                            <td>${l.commandType}</td>
+                            <td><span class="status ${l.status === 'SUCCESS' ? 'status-online' : l.status === 'FAILED' ? 'status-offline' : 'status-pending'}">${l.status}</span></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function lockDevice(mac) {
+            if (!confirm('确定锁定该设备？')) return;
+            await fetch(API + '/api/commands/lock-screen', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ macAddress: mac })
+            });
+            alert('锁屏命令已发送');
+        }
+
+        async function deleteBlacklist(id) {
+            if (!confirm('确定删除该规则？')) return;
+            await fetch(API + '/api/blacklist/' + id, { method: 'DELETE' });
+            refreshBlacklist();
+        }
+
+        function showAddBlacklist() {
+            const domain = prompt('请输入域名关键词：');
+            if (domain) {
+                fetch(API + '/api/blacklist', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domainKeyword: domain, targetScope: 'GLOBAL', status: 1 })
+                }).then(() => refreshBlacklist());
+            }
+        }
+
+        // 初始化
+        refreshData();
+        setInterval(refreshData, 30000);
+    </script>
+</body>
+</html>

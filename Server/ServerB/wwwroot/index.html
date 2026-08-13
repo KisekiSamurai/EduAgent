@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAgent 管理面板</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: #f0f2f5; }
+        .header { background: #001529; color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 20px; }
+        .container { max-width: 1200px; margin: 24px auto; padding: 0 24px; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .stat-card h3 { color: #666; font-size: 14px; margin-bottom: 8px; }
+        .stat-card .value { font-size: 32px; font-weight: bold; color: #1890ff; }
+        .card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 24px; }
+        .card-header { padding: 16px 24px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+        .card-header h2 { font-size: 16px; }
+        .card-body { padding: 24px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        th { background: #fafafa; font-weight: 500; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .btn-primary { background: #1890ff; color: white; }
+        .btn-danger { background: #ff4d4f; color: white; }
+        .btn-success { background: #52c41a; color: white; }
+        .status-online { color: #52c41a; }
+        .status-offline { color: #ff4d4f; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #333; }
+        .form-group input, .form-group select { width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { background: white; width: 500px; margin: 100px auto; border-radius: 8px; padding: 24px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎓 EduAgent 终端管控系统</h1>
+        <span id="currentTime"></span>
+    </div>
+
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <h3>在线终端</h3>
+                <div class="value" id="onlineCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>总终端数</h3>
+                <div class="value" id="totalCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>黑名单规则</h3>
+                <div class="value" id="ruleCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>今日命令</h3>
+                <div class="value" id="commandCount">0</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>终端列表</h2>
+                <button class="btn btn-primary" onclick="refreshDevices()">刷新</button>
+            </div>
+            <div class="card-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>MAC地址</th>
+                            <th>主机名</th>
+                            <th>IP地址</th>
+                            <th>位置</th>
+                            <th>状态</th>
+                            <th>最后同步</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deviceList">
+                        <tr><td colspan="7" style="text-align:center;color:#999;">加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>黑名单管理</h2>
+                <button class="btn btn-primary" onclick="showAddBlacklist()">添加规则</button>
+            </div>
+            <div class="card-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>规则ID</th>
+                            <th>域名关键词</th>
+                            <th>作用域</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="blacklist">
+                        <tr><td colspan="5" style="text-align:center;color:#999;">加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="addBlacklistModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom:16px;">添加黑名单规则</h2>
+            <div class="form-group">
+                <label>域名关键词</label>
+                <input type="text" id="domainInput" placeholder="例如: bilibili.com">
+            </div>
+            <div class="form-group">
+                <label>作用域</label>
+                <select id="scopeInput">
+                    <option value="GLOBAL">全局</option>
+                    <option value="CLASSROOM">教室</option>
+                </select>
+            </div>
+            <div style="text-align:right;">
+                <button class="btn" onclick="closeModal()" style="margin-right:8px;">取消</button>
+                <button class="btn btn-primary" onclick="addBlacklist()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        function updateTime() {
+            document.getElementById('currentTime').textContent = new Date().toLocaleString('zh-CN');
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        async function fetchDevices() {
+            try {
+                const res = await fetch(`${API_BASE}/devices`);
+                const devices = await res.json();
+                document.getElementById('totalCount').textContent = devices.length;
+                document.getElementById('onlineCount').textContent = devices.filter(d => d.isOnline).length;
+
+                const tbody = document.getElementById('deviceList');
+                if (devices.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999;">暂无设备</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = devices.map(d => `
+                    <tr>
+                        <td><code>${d.macAddress}</code></td>
+                        <td>${d.hostname}</td>
+                        <td>${d.lastIp}</td>
+                        <td>${d.locationCode || '-'}</td>
+                        <td class="${d.isOnline ? 'status-online' : 'status-offline'}">
+                            ${d.isOnline ? '● 在线' : '○ 离线'}
+                        </td>
+                        <td>${new Date(d.lastSyncAt).toLocaleString('zh-CN')}</td>
+                        <td>
+                            <button class="btn btn-primary" onclick="lockScreen('${d.macAddress}')">锁屏</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error('获取设备失败:', err);
+            }
+        }
+
+        async function fetchBlacklist() {
+            try {
+                const res = await fetch(`${API_BASE}/blacklist`);
+                const rules = await res.json();
+                document.getElementById('ruleCount').textContent = rules.length;
+
+                const tbody = document.getElementById('blacklist');
+                if (rules.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;">暂无规则</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = rules.map(r => `
+                    <tr>
+                        <td>${r.ruleId}</td>
+                        <td><code>${r.domainKeyword}</code></td>
+                        <td>${r.targetScope}</td>
+                        <td>${r.status ? '✅ 启用' : '⏸️ 暂停'}</td>
+                        <td>
+                            <button class="btn btn-danger" onclick="deleteBlacklist(${r.ruleId})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error('获取黑名单失败:', err);
+            }
+        }
+
+        async function lockScreen(mac) {
+            try {
+                await fetch(`${API_BASE}/commands/lock-screen`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ macAddress: mac })
+                });
+                alert('锁屏命令已发送');
+            } catch (err) {
+                alert('发送失败: ' + err.message);
+            }
+        }
+
+        function showAddBlacklist() {
+            document.getElementById('addBlacklistModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('addBlacklistModal').style.display = 'none';
+        }
+
+        async function addBlacklist() {
+            const domain = document.getElementById('domainInput').value.trim();
+            const scope = document.getElementById('scopeInput').value;
+
+            if (!domain) {
+                alert('请输入域名关键词');
+                return;
+            }
+
+            try {
+                await fetch(`${API_BASE}/blacklist`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domainKeyword: domain, targetScope: scope, status: 1 })
+                });
+                closeModal();
+                document.getElementById('domainInput').value = '';
+                fetchBlacklist();
+            } catch (err) {
+                alert('添加失败: ' + err.message);
+            }
+        }
+
+        async function deleteBlacklist(ruleId) {
+            if (!confirm('确定删除此规则？')) return;
+
+            try {
+                await fetch(`${API_BASE}/blacklist/${ruleId}`, { method: 'DELETE' });
+                fetchBlacklist();
+            } catch (err) {
+                alert('删除失败: ' + err.message);
+            }
+        }
+
+        function refreshDevices() {
+            fetchDevices();
+            fetchBlacklist();
+        }
+
+        // 初始加载
+        refreshDevices();
+        setInterval(refreshDevices, 30000);
+    </script>
+</body>
+</html>

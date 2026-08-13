@@ -1,0 +1,36 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.vs/
+.vscode/
+*.DotSettings.user
+
+## Publish output
+publish/
+publish-client/
+
+## Database
+*.db
+*.db-shm
+*.db-wal
+
+## Flutter
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.dart_tool/
+build/
+*.iml
+
+## IDE
+.idea/
+*.swp
+*.swo
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store

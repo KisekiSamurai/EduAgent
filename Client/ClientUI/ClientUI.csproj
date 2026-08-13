@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>EduAgent.ClientUI</RootNamespace>
+    <ApplicationIcon></ApplicationIcon>
+    <AssemblyName>EduAgentStatus</AssemblyName>
+    <Version>1.0.0</Version>
+    <Author>Kiseki</Author>
+    <Product>EduAgent 终端状态</Product>
+    <Description>EduAgent 终端管控系统客户端状态监控</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>
