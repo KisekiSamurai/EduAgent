@@ -3,209 +3,671 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduAgent Server - 管理面板</title>
+    <title>EduAgent - 终端管控系统</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Microsoft YaHei', sans-serif; background: #f0f2f5; }
+        :root {
+            /* Material Design 3 色彩系统 */
+            --md-sys-color-primary: #6750A4;
+            --md-sys-color-on-primary: #FFFFFF;
+            --md-sys-color-primary-container: #EADDFF;
+            --md-sys-color-on-primary-container: #21005D;
+            --md-sys-color-secondary: #625B71;
+            --md-sys-color-on-secondary: #FFFFFF;
+            --md-sys-color-secondary-container: #E8DEF8;
+            --md-sys-color-on-secondary-container: #1D192B;
+            --md-sys-color-tertiary: #7D5260;
+            --md-sys-color-on-tertiary: #FFFFFF;
+            --md-sys-color-tertiary-container: #FFD8E4;
+            --md-sys-color-on-tertiary-container: #31111D;
+            --md-sys-color-error: #B3261E;
+            --md-sys-color-on-error: #FFFFFF;
+            --md-sys-color-error-container: #F9DEDC;
+            --md-sys-color-on-error-container: #410E0B;
+            --md-sys-color-background: #FFFBFE;
+            --md-sys-color-on-background: #1C1B1F;
+            --md-sys-color-surface: #FFFBFE;
+            --md-sys-color-on-surface: #1C1B1F;
+            --md-sys-color-surface-variant: #E7E0EC;
+            --md-sys-color-on-surface-variant: #49454F;
+            --md-sys-color-outline: #79747E;
+            --md-sys-color-outline-variant: #CAC4D0;
+            --md-sys-color-surface-container-lowest: #FFFFFF;
+            --md-sys-color-surface-container-low: #F7F2FA;
+            --md-sys-color-surface-container: #F3EDF7;
+            --md-sys-color-surface-container-high: #ECE6F0;
+            --md-sys-color-surface-container-highest: #E6E0E9;
+            /* 阴影 */
+            --md-sys-elevation-1: 0 1px 2px rgba(0,0,0,0.3), 0 1px 3px 1px rgba(0,0,0,0.15);
+            --md-sys-elevation-2: 0 1px 2px rgba(0,0,0,0.3), 0 2px 6px 2px rgba(0,0,0,0.15);
+            --md-sys-elevation-3: 0 4px 8px 3px rgba(0,0,0,0.15), 0 1px 3px rgba(0,0,0,0.3);
+            /* 圆角 */
+            --md-sys-shape-corner-small: 8px;
+            --md-sys-shape-corner-medium: 12px;
+            --md-sys-shape-corner-large: 16px;
+            --md-sys-shape-corner-extra-large: 28px;
+        }
 
-        /* 侧边栏 */
-        .sidebar {
-            position: fixed;
-            left: 0;
-            top: 0;
-            width: 220px;
-            height: 100vh;
-            background: #001529;
-            color: white;
-            padding: 20px 0;
-            z-index: 100;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--md-sys-color-surface-container-low);
+            color: var(--md-sys-color-on-surface);
+            display: flex;
+            min-height: 100vh;
         }
-        .sidebar-logo {
-            text-align: center;
-            padding: 0 20px 20px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+
+        /* 导航栏 */
+        .nav-rail {
+            width: 80px;
+            background: var(--md-sys-color-surface);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 0;
+            gap: 4px;
+            box-shadow: var(--md-sys-elevation-1);
+            z-index: 10;
         }
-        .sidebar-logo h2 { font-size: 18px; }
-        .sidebar-logo p { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 5px; }
-        .nav-menu { list-style: none; margin-top: 20px; }
-        .nav-item {
-            padding: 12px 24px;
-            cursor: pointer;
+        .nav-logo {
+            width: 56px;
+            height: 56px;
             display: flex;
             align-items: center;
-            gap: 10px;
-            transition: background 0.2s;
+            justify-content: center;
+            margin-bottom: 16px;
         }
-        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); }
-        .nav-item.active { border-left: 3px solid #1890ff; }
+        .nav-logo .icon {
+            font-size: 32px;
+            color: var(--md-sys-color-primary);
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4px 0;
+            cursor: pointer;
+            width: 100%;
+            position: relative;
+        }
+        .nav-item-indicator {
+            width: 56px;
+            height: 32px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .nav-item:hover .nav-item-indicator {
+            background: var(--md-sys-color-surface-container-highest);
+        }
+        .nav-item.active .nav-item-indicator {
+            background: var(--md-sys-color-secondary-container);
+        }
+        .nav-item .material-icons-round {
+            font-size: 24px;
+            color: var(--md-sys-color-on-surface-variant);
+            transition: color 0.2s;
+        }
+        .nav-item.active .material-icons-round {
+            color: var(--md-sys-color-on-secondary-container);
+        }
+        .nav-item-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--md-sys-color-on-surface-variant);
+            margin-top: 4px;
+            text-align: center;
+            line-height: 1.2;
+        }
+        .nav-item.active .nav-item-label {
+            color: var(--md-sys-color-on-surface);
+            font-weight: 600;
+        }
 
-        /* 主内容 */
-        .main-content { margin-left: 220px; padding: 24px; }
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
 
-        /* 页面标题 */
-        .page-header {
+        /* 顶部栏 */
+        .top-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 24px;
         }
-        .page-header h1 { font-size: 24px; color: #333; }
-
-        /* 统计卡片 */
-        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
-        .stat-card {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        .top-bar h1 {
+            font-size: 28px;
+            font-weight: 400;
+            color: var(--md-sys-color-on-surface);
         }
-        .stat-card h3 { font-size: 14px; color: #666; margin-bottom: 8px; }
-        .stat-card .value { font-size: 32px; font-weight: bold; color: #1890ff; }
-        .stat-card .value.green { color: #52c41a; }
-        .stat-card .value.orange { color: #faad14; }
-        .stat-card .value.red { color: #ff4d4f; }
+        .top-bar-actions {
+            display: flex;
+            gap: 8px;
+        }
 
-        /* 卡片 */
+        /* MD3 按钮 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .btn-filled {
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            box-shadow: var(--md-sys-elevation-1);
+        }
+        .btn-filled:hover {
+            box-shadow: var(--md-sys-elevation-2);
+            filter: brightness(1.08);
+        }
+        .btn-tonal {
+            background: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+        }
+        .btn-tonal:hover {
+            box-shadow: var(--md-sys-elevation-1);
+        }
+        .btn-outlined {
+            background: transparent;
+            color: var(--md-sys-color-primary);
+            border: 1px solid var(--md-sys-color-outline);
+        }
+        .btn-outlined:hover {
+            background: var(--md-sys-color-primary-container);
+        }
+        .btn-text {
+            background: transparent;
+            color: var(--md-sys-color-primary);
+            padding: 10px 12px;
+        }
+        .btn-text:hover {
+            background: var(--md-sys-color-surface-container-highest);
+        }
+        .btn-danger {
+            background: var(--md-sys-color-error);
+            color: var(--md-sys-color-on-error);
+        }
+        .btn-danger:hover {
+            box-shadow: var(--md-sys-elevation-2);
+        }
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn .material-icons-round { font-size: 18px; }
+
+        /* MD3 卡片 */
         .card {
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-            margin-bottom: 24px;
+            background: var(--md-sys-color-surface-container-lowest);
+            border-radius: var(--md-sys-shape-corner-medium);
+            box-shadow: var(--md-sys-elevation-1);
+            overflow: hidden;
+        }
+        .card-elevated {
+            box-shadow: var(--md-sys-elevation-2);
         }
         .card-header {
             padding: 16px 24px;
-            border-bottom: 1px solid #f0f0f0;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-        .card-header h2 { font-size: 16px; }
-        .card-body { padding: 24px; }
+        .card-header h2 {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--md-sys-color-on-surface);
+        }
+        .card-body { padding: 16px 24px; }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--md-sys-color-surface-container-lowest);
+            border-radius: var(--md-sys-shape-corner-large);
+            padding: 24px;
+            box-shadow: var(--md-sys-elevation-1);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .stat-card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--md-sys-shape-corner-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stat-card-icon .material-icons-round { font-size: 24px; }
+        .stat-card-value {
+            font-size: 36px;
+            font-weight: 400;
+            line-height: 1;
+        }
+        .stat-card-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--md-sys-color-on-surface-variant);
+        }
 
         /* 表格 */
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #f0f0f0; }
-        th { background: #fafafa; font-weight: 500; }
-
-        /* 按钮 */
-        .btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: opacity 0.2s;
+        .table-container {
+            overflow-x: auto;
         }
-        .btn:hover { opacity: 0.8; }
-        .btn-primary { background: #1890ff; color: white; }
-        .btn-danger { background: #ff4d4f; color: white; }
-        .btn-success { background: #52c41a; color: white; }
-        .btn-sm { padding: 4px 12px; font-size: 12px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead th {
+            padding: 16px 24px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--md-sys-color-on-surface-variant);
+            background: var(--md-sys-color-surface-container);
+            border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        }
+        tbody td {
+            padding: 16px 24px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--md-sys-color-surface-container-highest);
+        }
+        tbody tr:hover {
+            background: var(--md-sys-color-surface-container-low);
+        }
+        tbody tr:last-child td { border-bottom: none; }
 
         /* 状态标签 */
-        .status { padding: 4px 8px; border-radius: 12px; font-size: 12px; }
-        .status-online { background: #f6ffed; color: #52c41a; }
-        .status-offline { background: #fff2f0; color: #ff4d4f; }
-        .status-pending { background: #fff7e6; color: #faad14; }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            gap: 4px;
+        }
+        .chip-success {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+        .chip-error {
+            background: var(--md-sys-color-error-container);
+            color: var(--md-sys-color-on-error-container);
+        }
+        .chip-warning {
+            background: #FFF8E1;
+            color: #F57F17;
+        }
+        .chip-info {
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            padding: 48px 24px;
+            text-align: center;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+        .empty-state .material-icons-round {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: var(--md-sys-color-outline);
+        }
+        .empty-state p { font-size: 14px; }
+
+        /* 设备列表项 */
+        .device-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 24px;
+            gap: 16px;
+            border-bottom: 1px solid var(--md-sys-color-surface-container-highest);
+            transition: background 0.2s;
+        }
+        .device-item:hover { background: var(--md-sys-color-surface-container-low); }
+        .device-item:last-child { border-bottom: none; }
+        .device-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .device-avatar.online { background: var(--md-sys-color-primary-container); }
+        .device-avatar.offline { background: var(--md-sys-color-surface-container-highest); }
+        .device-avatar .material-icons-round { font-size: 20px; }
+        .device-info { flex: 1; }
+        .device-info .name { font-weight: 500; }
+        .device-info .meta { font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+        .device-actions { display: flex; gap: 8px; }
 
         /* 关于页面 */
-        .about-page { max-width: 800px; }
-        .about-logo { text-align: center; padding: 40px 0; }
-        .about-logo .icon { font-size: 64px; }
-        .about-logo h1 { font-size: 28px; margin-top: 16px; color: #001529; }
-        .about-logo p { color: #666; margin-top: 8px; }
-        .about-section { margin-bottom: 24px; }
-        .about-section h3 {
-            font-size: 16px;
-            color: #333;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #f0f0f0;
-            margin-bottom: 12px;
+        .about-hero {
+            text-align: center;
+            padding: 48px 24px;
+            background: linear-gradient(135deg, var(--md-sys-color-primary-container), var(--md-sys-color-tertiary-container));
+            border-radius: var(--md-sys-shape-corner-extra-large);
+            margin-bottom: 24px;
         }
-        .about-info { line-height: 2; color: #666; }
-        .oss-table { margin-top: 12px; }
+        .about-hero .icon { font-size: 72px; margin-bottom: 16px; }
+        .about-hero h1 {
+            font-size: 32px;
+            font-weight: 400;
+            color: var(--md-sys-color-on-surface);
+        }
+        .about-hero .subtitle {
+            font-size: 16px;
+            color: var(--md-sys-color-on-surface-variant);
+            margin-top: 8px;
+        }
+        .about-section {
+            margin-bottom: 16px;
+        }
+        .about-section h3 {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--md-sys-color-primary);
+            padding: 16px 24px 8px;
+        }
+        .about-info {
+            padding: 0 24px 16px;
+            line-height: 1.8;
+            color: var(--md-sys-color-on-surface-variant);
+            font-size: 14px;
+        }
+        .about-info strong { color: var(--md-sys-color-on-surface); }
 
         /* 隐藏页面 */
         .page { display: none; }
         .page.active { display: block; }
 
-        /* 网络发现 */
-        .discovered-item {
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .nav-rail { width: 64px; }
+            .nav-item-label { display: none; }
+            .main-content { padding: 16px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* 输入框 */
+        .text-field {
+            position: relative;
+            margin-bottom: 16px;
+        }
+        .text-field input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: var(--md-sys-shape-corner-small);
+            font-family: inherit;
+            font-size: 16px;
+            background: transparent;
+            color: var(--md-sys-color-on-surface);
+            transition: border-color 0.2s;
+        }
+        .text-field input:focus {
+            outline: none;
+            border-color: var(--md-sys-color-primary);
+            border-width: 2px;
+            padding: 15px;
+        }
+        .text-field label {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: var(--md-sys-color-on-surface-variant);
+            transition: all 0.2s;
+            pointer-events: none;
+            background: var(--md-sys-color-surface-container-lowest);
+            padding: 0 4px;
+        }
+        .text-field input:focus + label,
+        .text-field input:not(:placeholder-shown) + label {
+            top: 0;
+            font-size: 12px;
+            color: var(--md-sys-color-primary);
+        }
+
+        /* 搜索栏 */
+        .search-bar {
             display: flex;
             align-items: center;
-            padding: 12px;
-            border-bottom: 1px solid #f0f0f0;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--md-sys-color-surface-container);
+            border-radius: 28px;
+            margin-bottom: 16px;
         }
-        .discovered-item:last-child { border-bottom: none; }
-        .discovered-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
+        .search-bar input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 16px;
+            color: var(--md-sys-color-on-surface);
+            outline: none;
+        }
+        .search-bar .material-icons-round {
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        /* FAB */
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            border: none;
+            cursor: pointer;
+            box-shadow: var(--md-sys-elevation-3);
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-right: 12px;
-            font-size: 20px;
+            transition: all 0.2s;
         }
-        .discovered-icon.agent { background: #f6ffed; }
-        .discovered-icon.other { background: #f0f0f0; }
-        .discovered-info { flex: 1; }
-        .discovered-info .name { font-weight: 500; }
-        .discovered-info .meta { font-size: 12px; color: #999; }
+        .fab:hover {
+            box-shadow: 0 6px 10px 4px rgba(0,0,0,0.15);
+            filter: brightness(0.95);
+        }
+        .fab .material-icons-round { font-size: 24px; }
+
+        /* 对话框 */
+        .dialog-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.32);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .dialog-overlay.active { display: flex; }
+        .dialog {
+            background: var(--md-sys-color-surface-container-highest);
+            border-radius: var(--md-sys-shape-corner-extra-large);
+            padding: 24px;
+            min-width: 320px;
+            max-width: 560px;
+            box-shadow: var(--md-sys-elevation-3);
+        }
+        .dialog h2 {
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 16px;
+        }
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        /* Snackbar */
+        .snackbar {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--md-sys-color-on-surface);
+            color: var(--md-sys-color-surface);
+            padding: 14px 24px;
+            border-radius: var(--md-sys-shape-corner-small);
+            font-size: 14px;
+            box-shadow: var(--md-sys-elevation-3);
+            transition: transform 0.3s;
+            z-index: 200;
+        }
+        .snackbar.show { transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
-    <!-- 侧边栏 -->
-    <div class="sidebar">
-        <div class="sidebar-logo">
-            <h2>🎓 EduAgent</h2>
-            <p>终端管控系统 v1.0.0</p>
+    <!-- 导航栏 -->
+    <nav class="nav-rail">
+        <div class="nav-logo">
+            <span class="icon">🎓</span>
         </div>
-        <ul class="nav-menu">
-            <li class="nav-item active" onclick="showPage('dashboard')">📊 仪表盘</li>
-            <li class="nav-item" onclick="showPage('devices')">💻 终端管理</li>
-            <li class="nav-item" onclick="showPage('discovery')">🔍 网络发现</li>
-            <li class="nav-item" onclick="showPage('blacklist')">🚫 黑名单</li>
-            <li class="nav-item" onclick="showPage('commands')">📝 命令日志</li>
-            <li class="nav-item" onclick="showPage('about')">ℹ️ 关于</li>
-        </ul>
-    </div>
+        <div class="nav-item active" onclick="showPage('dashboard', this)">
+            <div class="nav-item-indicator">
+                <span class="material-icons-round">dashboard</span>
+            </div>
+            <span class="nav-item-label">仪表盘</span>
+        </div>
+        <div class="nav-item" onclick="showPage('devices', this)">
+            <div class="nav-item-indicator">
+                <span class="material-icons-round">computer</span>
+            </div>
+            <span class="nav-item-label">终端</span>
+        </div>
+        <div class="nav-item" onclick="showPage('discovery', this)">
+            <div class="nav-item-indicator">
+                <span class="material-icons-round">search</span>
+            </div>
+            <span class="nav-item-label">发现</span>
+        </div>
+        <div class="nav-item" onclick="showPage('blacklist', this)">
+            <div class="nav-item-indicator">
+                <span class="material-icons-round">block</span>
+            </div>
+            <span class="nav-item-label">黑名单</span>
+        </div>
+        <div class="nav-item" onclick="showPage('commands', this)">
+            <div class="nav-item-indicator">
+                <span class="material-icons-round">terminal</span>
+            </div>
+            <span class="nav-item-label">日志</span>
+        </div>
+        <div class="nav-item" onclick="showPage('about', this)">
+            <div class="nav-item-indicator">
+                <span class="material-icons-round">info</span>
+            </div>
+            <span class="nav-item-label">关于</span>
+        </div>
+    </nav>
 
     <!-- 主内容 -->
-    <div class="main-content">
+    <main class="main-content">
         <!-- 仪表盘 -->
         <div id="page-dashboard" class="page active">
-            <div class="page-header">
+            <div class="top-bar">
                 <h1>仪表盘</h1>
-                <button class="btn btn-primary" onclick="refreshData()">🔄 刷新</button>
-            </div>
-            <div class="stats">
-                <div class="stat-card">
-                    <h3>在线终端</h3>
-                    <div class="value green" id="onlineCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <h3>总终端数</h3>
-                    <div class="value" id="totalCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <h3>发现设备</h3>
-                    <div class="value orange" id="discoveredCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <h3>黑名单规则</h3>
-                    <div class="value red" id="ruleCount">0</div>
+                <div class="top-bar-actions">
+                    <button class="btn btn-tonal" onclick="refreshData()">
+                        <span class="material-icons-round">refresh</span>
+                        刷新
+                    </button>
                 </div>
             </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-icon" style="background: var(--md-sys-color-primary-container);">
+                        <span class="material-icons-round" style="color: var(--md-sys-color-on-primary-container);">computer</span>
+                    </div>
+                    <div>
+                        <div class="stat-card-value" style="color: var(--md-sys-color-primary);" id="onlineCount">0</div>
+                        <div class="stat-card-label">在线终端</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon" style="background: var(--md-sys-color-secondary-container);">
+                        <span class="material-icons-round" style="color: var(--md-sys-color-on-secondary-container);">devices</span>
+                    </div>
+                    <div>
+                        <div class="stat-card-value" style="color: var(--md-sys-color-secondary);" id="totalCount">0</div>
+                        <div class="stat-card-label">总终端数</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon" style="background: var(--md-sys-color-tertiary-container);">
+                        <span class="material-icons-round" style="color: var(--md-sys-color-on-tertiary-container);">lan</span>
+                    </div>
+                    <div>
+                        <div class="stat-card-value" style="color: var(--md-sys-color-tertiary);" id="discoveredCount">0</div>
+                        <div class="stat-card-label">发现设备</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon" style="background: var(--md-sys-color-error-container);">
+                        <span class="material-icons-round" style="color: var(--md-sys-color-on-error-container);">block</span>
+                    </div>
+                    <div>
+                        <div class="stat-card-value" style="color: var(--md-sys-color-error);" id="ruleCount">0</div>
+                        <div class="stat-card-label">黑名单规则</div>
+                    </div>
+                </div>
+            </div>
+
             <div class="card">
-                <div class="card-header"><h2>最近命令</h2></div>
-                <div class="card-body">
+                <div class="card-header">
+                    <h2>最近命令</h2>
+                </div>
+                <div class="table-container">
                     <table>
                         <thead>
                             <tr><th>时间</th><th>命令</th><th>目标</th><th>状态</th></tr>
                         </thead>
                         <tbody id="recentCommands">
-                            <tr><td colspan="4" style="text-align:center;color:#999;">暂无命令</td></tr>
+                            <tr><td colspan="4">
+                                <div class="empty-state">
+                                    <span class="material-icons-round">terminal</span>
+                                    <p>暂无命令记录</p>
+                                </div>
+                            </td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -214,51 +676,72 @@
 
         <!-- 终端管理 -->
         <div id="page-devices" class="page">
-            <div class="page-header">
+            <div class="top-bar">
                 <h1>终端管理</h1>
-                <button class="btn btn-primary" onclick="refreshDevices()">刷新</button>
+                <div class="top-bar-actions">
+                    <button class="btn btn-filled" onclick="lockAllDevices()">
+                        <span class="material-icons-round">lock</span>
+                        全部锁屏
+                    </button>
+                </div>
             </div>
-            <div class="card">
-                <div class="card-body">
-                    <table>
-                        <thead>
-                            <tr><th>MAC</th><th>主机名</th><th>IP</th><th>位置</th><th>状态</th><th>操作</th></tr>
-                        </thead>
-                        <tbody id="deviceList">
-                            <tr><td colspan="6" style="text-align:center;color:#999;">加载中...</td></tr>
-                        </tbody>
-                    </table>
+            <div class="search-bar">
+                <span class="material-icons-round">search</span>
+                <input type="text" placeholder="搜索终端..." id="deviceSearch" oninput="filterDevices()">
+            </div>
+            <div class="card" id="deviceListContainer">
+                <div class="empty-state">
+                    <span class="material-icons-round">computer</span>
+                    <p>加载中...</p>
                 </div>
             </div>
         </div>
 
         <!-- 网络发现 -->
         <div id="page-discovery" class="page">
-            <div class="page-header">
+            <div class="top-bar">
                 <h1>网络发现</h1>
-                <button class="btn btn-primary" onclick="refreshDiscovery()">🔍 扫描</button>
+                <div class="top-bar-actions">
+                    <button class="btn btn-filled" onclick="refreshDiscovery()">
+                        <span class="material-icons-round">radar</span>
+                        扫描网络
+                    </button>
+                </div>
             </div>
-            <div class="card">
-                <div class="card-body" id="discoveryList">
-                    <p style="text-align:center;color:#999;">正在扫描网络...</p>
+            <div class="card" id="discoveryContainer">
+                <div class="empty-state">
+                    <span class="material-icons-round">radar</span>
+                    <p>点击扫描按钮发现同网段设备</p>
                 </div>
             </div>
         </div>
 
         <!-- 黑名单 -->
         <div id="page-blacklist" class="page">
-            <div class="page-header">
+            <div class="top-bar">
                 <h1>黑名单管理</h1>
-                <button class="btn btn-primary" onclick="showAddBlacklist()">添加规则</button>
+            </div>
+            <div class="search-bar">
+                <span class="material-icons-round">search</span>
+                <input type="text" placeholder="输入域名关键词..." id="blacklistInput">
+                <button class="btn btn-tonal" onclick="addBlacklist()" style="margin-left: auto;">
+                    <span class="material-icons-round">add</span>
+                    添加
+                </button>
             </div>
             <div class="card">
-                <div class="card-body">
+                <div class="table-container">
                     <table>
                         <thead>
-                            <tr><th>ID</th><th>域名</th><th>作用域</th><th>状态</th><th>操作</th></tr>
+                            <tr><th>ID</th><th>域名关键词</th><th>作用域</th><th>状态</th><th>操作</th></tr>
                         </thead>
                         <tbody id="blacklist">
-                            <tr><td colspan="5" style="text-align:center;color:#999;">加载中...</td></tr>
+                            <tr><td colspan="5">
+                                <div class="empty-state">
+                                    <span class="material-icons-round">block</span>
+                                    <p>暂无黑名单规则</p>
+                                </div>
+                            </td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -267,18 +750,28 @@
 
         <!-- 命令日志 -->
         <div id="page-commands" class="page">
-            <div class="page-header">
+            <div class="top-bar">
                 <h1>命令日志</h1>
-                <button class="btn btn-primary" onclick="refreshCommands()">刷新</button>
+                <div class="top-bar-actions">
+                    <button class="btn btn-tonal" onclick="refreshCommands()">
+                        <span class="material-icons-round">refresh</span>
+                        刷新
+                    </button>
+                </div>
             </div>
             <div class="card">
-                <div class="card-body">
+                <div class="table-container">
                     <table>
                         <thead>
-                            <tr><th>时间</th><th>MAC</th><th>命令</th><th>状态</th></tr>
+                            <tr><th>时间</th><th>MAC 地址</th><th>命令类型</th><th>状态</th></tr>
                         </thead>
                         <tbody id="commandLogs">
-                            <tr><td colspan="4" style="text-align:center;color:#999;">加载中...</td></tr>
+                            <tr><td colspan="4">
+                                <div class="empty-state">
+                                    <span class="material-icons-round">history</span>
+                                    <p>暂无日志记录</p>
+                                </div>
+                            </td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -287,97 +780,102 @@
 
         <!-- 关于 -->
         <div id="page-about" class="page">
-            <div class="about-page">
-                <div class="about-logo">
-                    <div class="icon">🎓</div>
-                    <h1>EduAgent 终端管控系统</h1>
-                    <p>版本 1.0.0 | 服务端</p>
-                </div>
+            <div class="top-bar">
+                <h1>关于</h1>
+            </div>
 
-                <div class="card about-section">
-                    <div class="card-header"><h2>📌 项目信息</h2></div>
-                    <div class="card-body about-info">
-                        <p><strong>软件名称：</strong>EduAgent 终端管控系统</p>
-                        <p><strong>版本：</strong>1.0.0</p>
-                        <p><strong>作者：</strong>Kiseki</p>
-                        <p><strong>发布日期：</strong>2026-08-13</p>
-                        <p><strong>开源协议：</strong>MIT License</p>
-                    </div>
-                </div>
+            <div class="about-hero">
+                <div class="icon">🎓</div>
+                <h1>EduAgent 终端管控系统</h1>
+                <div class="subtitle">v1.0.0 · 服务端</div>
+            </div>
 
-                <div class="card about-section">
-                    <div class="card-header"><h2>📝 项目说明</h2></div>
-                    <div class="card-body about-info">
-                        <p>EduAgent 是一套专为教学机房和企业内网设计的终端管控系统。</p>
-                        <p>采用 Ring 3 极限提权 + PAC 代理劫持架构，实现零网络冲突、零误杀的终端管理。</p>
-                        <br>
-                        <p><strong>核心特性：</strong></p>
-                        <ul style="padding-left: 20px; line-height: 2;">
-                            <li>双进程沙箱架构 - ModuleA 守护 ModuleB</li>
-                            <li>PAC 代理劫持 - 精准拦截 Electron 应用</li>
-                            <li>钉钉 OA 审批 - 灵活的临时解锁流程</li>
-                            <li>网络发现 - 自动扫描同网段设备</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="card about-section">
-                    <div class="card-header"><h2>📚 开源软件</h2></div>
-                    <div class="card-body">
-                        <table class="oss-table">
-                            <thead>
-                                <tr><th>软件名称</th><th>版本</th><th>许可证</th><th>说明</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr><td>.NET Runtime</td><td>8.0</td><td>MIT</td><td>应用运行时</td></tr>
-                                <tr><td>ASP.NET Core</td><td>8.0</td><td>MIT</td><td>Web 框架</td></tr>
-                                <tr><td>StackExchange.Redis</td><td>2.7.10</td><td>MIT</td><td>Redis 客户端</td></tr>
-                                <tr><td>Dapper</td><td>2.1.28</td><td>Apache-2.0</td><td>ORM 框架</td></tr>
-                                <tr><td>MySqlConnector</td><td>2.3.3</td><td>MIT</td><td>MySQL 驱动</td></tr>
-                                <tr><td>Swashbuckle</td><td>6.5.0</td><td>MIT</td><td>Swagger UI</td></tr>
-                                <tr><td>System.Text.Json</td><td>8.0.0</td><td>MIT</td><td>JSON 序列化</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="card about-section">
-                    <div class="card-header"><h2>📧 联系方式</h2></div>
-                    <div class="card-body about-info">
-                        <p>如有问题或建议，请联系作者：</p>
-                        <p><strong>作者：</strong>Kiseki</p>
-                        <p><strong>GitHub：</strong>github.com/kiseki/eduagent</p>
-                    </div>
-                </div>
-
-                <div class="card about-section">
-                    <div class="card-header"><h2>📄 许可证</h2></div>
-                    <div class="card-body about-info">
-                        <p>MIT License</p>
-                        <p>Copyright © 2026 Kiseki</p>
-                        <br>
-                        <p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
-                    </div>
+            <div class="card about-section" style="margin-bottom: 16px;">
+                <h3>项目信息</h3>
+                <div class="about-info">
+                    <p><strong>软件名称：</strong>EduAgent 终端管控系统</p>
+                    <p><strong>版本：</strong>1.0.0</p>
+                    <p><strong>作者：</strong>Kiseki</p>
+                    <p><strong>发布日期：</strong>2026-08-13</p>
+                    <p><strong>开源协议：</strong>MIT License</p>
                 </div>
             </div>
+
+            <div class="card about-section" style="margin-bottom: 16px;">
+                <h3>项目说明</h3>
+                <div class="about-info">
+                    <p>EduAgent 是一套专为教学机房和企业内网设计的终端管控系统。</p>
+                    <p>采用 Ring 3 极限提权 + PAC 代理劫持架构，实现零网络冲突、零误杀的终端管理。</p>
+                    <br>
+                    <p><strong>核心特性：</strong></p>
+                    <ul style="padding-left: 20px; line-height: 2;">
+                        <li>双进程沙箱架构 - ModuleA 守护 ModuleB</li>
+                        <li>PAC 代理劫持 - 精准拦截 Electron 应用</li>
+                        <li>钉钉 OA 审批 - 灵活的临时解锁流程</li>
+                        <li>网络发现 - 自动扫描同网段设备</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card about-section" style="margin-bottom: 16px;">
+                <h3>开源软件</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>软件名称</th><th>版本</th><th>许可证</th><th>说明</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>.NET Runtime</td><td>8.0</td><td>MIT</td><td>应用运行时</td></tr>
+                            <tr><td>ASP.NET Core</td><td>8.0</td><td>MIT</td><td>Web 框架</td></tr>
+                            <tr><td>Dapper</td><td>2.1.35</td><td>Apache-2.0</td><td>ORM 框架</td></tr>
+                            <tr><td>Microsoft.Data.Sqlite</td><td>8.0.11</td><td>MIT</td><td>嵌入式数据库</td></tr>
+                            <tr><td>Swashbuckle</td><td>6.8.1</td><td>MIT</td><td>Swagger UI</td></tr>
+                            <tr><td>System.Text.Json</td><td>8.0.0</td><td>MIT</td><td>JSON 序列化</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card about-section">
+                <h3>联系方式</h3>
+                <div class="about-info">
+                    <p><strong>作者：</strong>Kiseki</p>
+                    <p><strong>GitHub：</strong><a href="https://github.com/KisekiSamurai/EduAgent" target="_blank" style="color: var(--md-sys-color-primary); text-decoration: none;">github.com/KisekiSamurai/EduAgent</a></p>
+                </div>
+            </div>
+
+            <div style="text-align: center; padding: 24px; color: var(--md-sys-color-on-surface-variant); font-size: 14px;">
+                Copyright © 2026 Kiseki. All rights reserved.
+            </div>
         </div>
-    </div>
+    </main>
+
+    <!-- Snackbar -->
+    <div class="snackbar" id="snackbar"></div>
 
     <script>
         const API = '';
 
         // 页面切换
-        function showPage(name) {
+        function showPage(name, el) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             document.getElementById('page-' + name).classList.add('active');
-            event.target.classList.add('active');
+            if (el) el.classList.add('active');
 
             if (name === 'dashboard') refreshData();
             if (name === 'devices') refreshDevices();
             if (name === 'discovery') refreshDiscovery();
             if (name === 'blacklist') refreshBlacklist();
             if (name === 'commands') refreshCommands();
+        }
+
+        // 显示 Snackbar
+        function showSnackbar(message) {
+            const sb = document.getElementById('snackbar');
+            sb.textContent = message;
+            sb.classList.add('show');
+            setTimeout(() => sb.classList.remove('show'), 3000);
         }
 
         async function refreshData() {
@@ -394,14 +892,14 @@
 
                 const tbody = document.getElementById('recentCommands');
                 if (commands.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999;">暂无命令</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><span class="material-icons-round">terminal</span><p>暂无命令记录</p></div></td></tr>';
                 } else {
                     tbody.innerHTML = commands.map(c => `
                         <tr>
                             <td>${new Date(c.createdAt).toLocaleString('zh-CN')}</td>
                             <td>${c.commandType}</td>
-                            <td><code>${c.macAddress}</code></td>
-                            <td><span class="status ${c.status === 'SUCCESS' ? 'status-online' : c.status === 'FAILED' ? 'status-offline' : 'status-pending'}">${c.status}</span></td>
+                            <td><code style="background: var(--md-sys-color-surface-container); padding: 2px 8px; border-radius: 4px;">${c.macAddress}</code></td>
+                            <td><span class="chip ${c.status === 'SUCCESS' ? 'chip-success' : c.status === 'FAILED' ? 'chip-error' : 'chip-warning'}">${c.status}</span></td>
                         </tr>
                     `).join('');
                 }
@@ -411,21 +909,36 @@
         async function refreshDevices() {
             try {
                 const devices = await fetch(API + '/api/devices').then(r => r.json());
-                const tbody = document.getElementById('deviceList');
+                const container = document.getElementById('deviceListContainer');
                 if (devices.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">暂无设备</td></tr>';
+                    container.innerHTML = '<div class="empty-state"><span class="material-icons-round">computer</span><p>暂无设备连接</p></div>';
                 } else {
-                    tbody.innerHTML = devices.map(d => `
-                        <tr>
-                            <td><code>${d.macAddress}</code></td>
-                            <td>${d.hostname || '-'}</td>
-                            <td>${d.lastIp || '-'}</td>
-                            <td>${d.locationCode || '-'}</td>
-                            <td><span class="status ${d.isOnline ? 'status-online' : 'status-offline'}">${d.isOnline ? '● 在线' : '○ 离线'}</span></td>
-                            <td>
-                                <button class="btn btn-primary btn-sm" onclick="lockDevice('${d.macAddress}')">锁屏</button>
-                            </td>
-                        </tr>
+                    container.innerHTML = devices.map(d => `
+                        <div class="device-item">
+                            <div class="device-avatar ${d.isOnline ? 'online' : 'offline'}">
+                                <span class="material-icons-round" style="color: ${d.isOnline ? 'var(--md-sys-color-on-primary-container)' : 'var(--md-sys-color-on-surface-variant)'};">computer</span>
+                            </div>
+                            <div class="device-info">
+                                <div class="name">${d.hostname || d.macAddress}</div>
+                                <div class="meta">
+                                    <span class="material-icons-round" style="font-size: 14px; vertical-align: middle;">lan</span>
+                                    ${d.lastIp || '-'}
+                                    · <span class="material-icons-round" style="font-size: 14px; vertical-align: middle;">settings_ethernet</span>
+                                    ${d.macAddress}
+                                    ${d.osVersion ? ` · ${d.osVersion}` : ''}
+                                </div>
+                            </div>
+                            <span class="chip ${d.isOnline ? 'chip-success' : 'chip-error'}">
+                                <span class="material-icons-round" style="font-size: 14px;">${d.isOnline ? 'check_circle' : 'cancel'}</span>
+                                ${d.isOnline ? '在线' : '离线'}
+                            </span>
+                            <div class="device-actions">
+                                <button class="btn btn-outlined" onclick="lockDevice('${d.macAddress}')">
+                                    <span class="material-icons-round">lock</span>
+                                    锁屏
+                                </button>
+                            </div>
+                        </div>
                     `).join('');
                 }
             } catch (e) { console.error(e); }
@@ -435,20 +948,23 @@
             try {
                 const devices = await fetch(API + '/api/devices/discovered').then(r => r.json());
                 document.getElementById('discoveredCount').textContent = devices.length;
-                const container = document.getElementById('discoveryList');
+                const container = document.getElementById('discoveryContainer');
                 if (devices.length === 0) {
-                    container.innerHTML = '<p style="text-align:center;color:#999;">未发现设备</p>';
+                    container.innerHTML = '<div class="empty-state"><span class="material-icons-round">radar</span><p>未发现设备，请稍后再试</p></div>';
                 } else {
                     container.innerHTML = devices.map(d => `
-                        <div class="discovered-item">
-                            <div class="discovered-icon ${d.isEduAgentClient ? 'agent' : 'other'}">
-                                ${d.isEduAgentClient ? '🎓' : '💻'}
+                        <div class="device-item">
+                            <div class="device-avatar ${d.isEduAgentClient ? 'online' : 'offline'}">
+                                <span class="material-icons-round" style="color: ${d.isEduAgentClient ? 'var(--md-sys-color-on-primary-container)' : 'var(--md-sys-color-on-surface-variant)'};">${d.isEduAgentClient ? 'school' : 'computer'}</span>
                             </div>
-                            <div class="discovered-info">
+                            <div class="device-info">
                                 <div class="name">${d.hostname || d.ipAddress}</div>
                                 <div class="meta">
-                                    IP: ${d.ipAddress} | MAC: ${d.macAddress}
-                                    ${d.isEduAgentClient ? ' | <span style="color:#52c41a">EduAgent 客户端</span>' : ''}
+                                    <span class="material-icons-round" style="font-size: 14px; vertical-align: middle;">lan</span>
+                                    ${d.ipAddress}
+                                    · <span class="material-icons-round" style="font-size: 14px; vertical-align: middle;">settings_ethernet</span>
+                                    ${d.macAddress}
+                                    ${d.isEduAgentClient ? ' · <span class="chip chip-success" style="vertical-align: middle;">EduAgent 客户端</span>' : ''}
                                 </div>
                             </div>
                         </div>
@@ -462,15 +978,20 @@
                 const rules = await fetch(API + '/api/blacklist').then(r => r.json());
                 const tbody = document.getElementById('blacklist');
                 if (rules.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;">暂无规则</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><span class="material-icons-round">block</span><p>暂无黑名单规则</p></div></td></tr>';
                 } else {
                     tbody.innerHTML = rules.map(r => `
                         <tr>
                             <td>${r.ruleId}</td>
-                            <td><code>${r.domainKeyword}</code></td>
+                            <td><code style="background: var(--md-sys-color-surface-container); padding: 2px 8px; border-radius: 4px;">${r.domainKeyword}</code></td>
                             <td>${r.targetScope}</td>
-                            <td><span class="status ${r.status ? 'status-online' : 'status-offline'}">${r.status ? '启用' : '暂停'}</span></td>
-                            <td><button class="btn btn-danger btn-sm" onclick="deleteBlacklist(${r.ruleId})">删除</button></td>
+                            <td><span class="chip ${r.status ? 'chip-success' : 'chip-error'}">${r.status ? '启用' : '禁用'}</span></td>
+                            <td>
+                                <button class="btn btn-text" style="color: var(--md-sys-color-error);" onclick="deleteBlacklist(${r.ruleId})">
+                                    <span class="material-icons-round">delete</span>
+                                    删除
+                                </button>
+                            </td>
                         </tr>
                     `).join('');
                 }
@@ -482,14 +1003,14 @@
                 const logs = await fetch(API + '/api/commands/logs').then(r => r.json());
                 const tbody = document.getElementById('commandLogs');
                 if (logs.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999;">暂无日志</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><span class="material-icons-round">history</span><p>暂无日志记录</p></div></td></tr>';
                 } else {
                     tbody.innerHTML = logs.map(l => `
                         <tr>
                             <td>${new Date(l.createdAt).toLocaleString('zh-CN')}</td>
-                            <td><code>${l.macAddress}</code></td>
+                            <td><code style="background: var(--md-sys-color-surface-container); padding: 2px 8px; border-radius: 4px;">${l.macAddress}</code></td>
                             <td>${l.commandType}</td>
-                            <td><span class="status ${l.status === 'SUCCESS' ? 'status-online' : l.status === 'FAILED' ? 'status-offline' : 'status-pending'}">${l.status}</span></td>
+                            <td><span class="chip ${l.status === 'SUCCESS' ? 'chip-success' : l.status === 'FAILED' ? 'chip-error' : 'chip-warning'}">${l.status}</span></td>
                         </tr>
                     `).join('');
                 }
@@ -503,24 +1024,38 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ macAddress: mac })
             });
-            alert('锁屏命令已发送');
+            showSnackbar('锁屏命令已发送');
+        }
+
+        async function lockAllDevices() {
+            if (!confirm('确定锁定所有终端？')) return;
+            await fetch(API + '/api/commands/lock-screen', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({})
+            });
+            showSnackbar('锁屏命令已广播');
         }
 
         async function deleteBlacklist(id) {
             if (!confirm('确定删除该规则？')) return;
             await fetch(API + '/api/blacklist/' + id, { method: 'DELETE' });
+            showSnackbar('规则已删除');
             refreshBlacklist();
         }
 
-        function showAddBlacklist() {
-            const domain = prompt('请输入域名关键词：');
-            if (domain) {
-                fetch(API + '/api/blacklist', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ domainKeyword: domain, targetScope: 'GLOBAL', status: 1 })
-                }).then(() => refreshBlacklist());
-            }
+        async function addBlacklist() {
+            const input = document.getElementById('blacklistInput');
+            const domain = input.value.trim();
+            if (!domain) return;
+            await fetch(API + '/api/blacklist', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ domainKeyword: domain, targetScope: 'GLOBAL', status: 1 })
+            });
+            input.value = '';
+            showSnackbar('规则已添加');
+            refreshBlacklist();
         }
 
         // 初始化
