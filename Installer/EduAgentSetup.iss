@@ -6,7 +6,7 @@
 #define MyAppVersion "1.0.0"
 #define MyAppPublisher "Kiseki"
 #define MyAppURL "https://github.com/KisekiSamurai/EduAgent"
-#define MyAppExeName "EduAgentStatus.exe"
+#define MyAppExeName "EduAgentPanel.exe"
 
 [Setup]
 AppId={{EduAgent-Kiseki-2026}
@@ -46,6 +46,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "autostart"; Description: "开机自动启动客户端状态监控"; GroupDescription: "启动选项:"
 
 [Files]
+; 管理面板
+Source: "C:\Users\HY\Desktop\EduAgent\publish-panel\EduAgentPanel.exe"; DestDir: "{app}"; Flags: ignoreversion sign
 ; 客户端 UI
 Source: "C:\Users\HY\Desktop\EduAgent\publish-client\EduAgentStatus.exe"; DestDir: "{app}"; Flags: ignoreversion sign
 ; ModuleA
@@ -56,10 +58,11 @@ Source: "C:\Users\HY\Desktop\EduAgent\publish-moduleb\ModuleB.exe"; DestDir: "{a
 Source: "C:\Users\HY\Desktop\EduAgent\Cert\EduAgent-Kiseki.cer"; DestDir: "{app}\Cert"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\EduAgent 管理面板"; Filename: "{app}\EduAgentPanel.exe"
+Name: "{group}\EduAgent 终端状态"; Filename: "{app}\EduAgentStatus.exe"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
-Name: "{userstartup}\EduAgentStatus"; Filename: "{app}\{#MyAppExeName}"; Tasks: autostart
+Name: "{autodesktop}\EduAgent 管理面板"; Filename: "{app}\EduAgentPanel.exe"; Tasks: desktopicon
+Name: "{userstartup}\EduAgentStatus"; Filename: "{app}\EduAgentStatus.exe"; Tasks: autostart
 
 [Run]
 ; 安装证书到受信任的根证书
@@ -73,7 +76,9 @@ Filename: "sc.exe"; Parameters: "description EduAgentService ""EduAgent 终端�
 Filename: "sc.exe"; Parameters: "start EduAgentService"; StatusMsg: "启动服务..."; Flags: runhidden waituntilterminated
 
 ; 启动客户端 UI
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent runascurrentuser
+Filename: "{app}\EduAgentStatus.exe"; Description: "启动终端状态监控"; Flags: nowait postinstall skipifsilent runascurrentuser
+; 启动管理面板
+Filename: "{app}\EduAgentPanel.exe"; Description: "启动管理面板"; Flags: nowait postinstall skipifsilent runascurrentuser
 
 [UninstallRun]
 ; 停止并删除服务
@@ -96,7 +101,6 @@ var
 begin
   Result := True;
 
-  // 检查 .NET 运行库 (自包含则不需要)
   // 检查是否已安装旧版本
   if RegValueExists(HKLM, 'SOFTWARE\EduAgent', 'InstallPath') then
   begin
